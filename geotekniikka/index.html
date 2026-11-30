@@ -234,7 +234,7 @@ table.pysty th:first-child{text-align:center}
     <span class="pill">Kysymykset 6 p</span><span class="pill">Nimeäminen 4 p</span><span class="pill">Rakeisuuskäyrä 6 p</span><span class="pill">Tilavuus ja paino 4 p</span><span class="pill">Sigma viiva 3 p</span><span class="pill">Painumat 3 p</span><span class="pill">Mustiksen spessu 3 p</span>
   </div>
 </header>
-<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 27.11.2026 klo 23.08 · korjauksia saattaa vielä tulla</span></p>
+<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 30.11.2026 klo 19.10 · korjauksia saattaa vielä tulla</span></p>
 <main id="koe"></main>
 <section class="tulos" id="tulos" hidden></section>
 
@@ -399,13 +399,24 @@ function nimea(f063, p2, d50) {           // f063 = 0,063 mm läpäisy %, p2 = 2
 function tulkinta(f063, p2, d50) {
   if (!isFinite(f063) || !isFinite(p2) || !d50) return '';
   const n = nimea(f063, p2, d50);
-  const alue = d50 < 0.063 ? 'Si (siltti)' : d50 < 2 ? 'Hk (hiekka)' : 'Sr (sora)';
-  return `<details class="nain" open><summary>🔍 Näin luet kuvasta maalajin</summary><ol>
-    <li><b>Päämaalaji:</b> katso, minkä värisen alueen kohdalle d₅₀-piste osuu. d₅₀ ≈ ${typeof dTxt === "function" ? dTxt(d50) : fi(d50, 2)} mm osuu alueelle <b>${alue}</b>.</li>
-    <li><b>Hienoaines ja sora:</b> hienoaines = läpäisy 0,063 mm:n kohdalla = <b>${fi(f063)} %</b>. Sora = 100 − läpäisy 2 mm:n kohdalla = 100 − ${fi(p2)} = <b>${fi(n.sora)} %</b>. Hiekka = ${fi(p2)} − ${fi(f063)} = <b>${fi(n.hiekka)} %</b>.</li>
-    <li><b>Moreeni?</b> Kyllä, jos sekä hienoainesta että soraa on vähintään 5 %. Tässä ${fi(f063)} % ja ${fi(n.sora)} % → <b>${n.moreeni ? 'moreeni' : 'ei moreeni'}</b>.</li>
-    <li><b>Lisänimi:</b> ${n.moreeni ? 'moreeni saa lisänimen, jos jotain muuta lajitetta on yli 30 %' : 'lajittunut maa saa lisänimen, jos toista lajitetta on 30–50 %'}. ${n.lyh !== n.paa + (n.moreeni ? 'Mr' : '') ? 'Tässä lisänimi tulee, joten nimi on' : 'Tässä lisänimeä ei tule, joten nimi on'} <b>${n.lyh} = ${n.pitka}</b>.</li>
-  </ol></details>`;
+  const paaNimi = { Si: 'siltin', Hk: 'hiekan', Sr: 'soran' }[n.paa];
+  const dT = typeof dTxt === 'function' ? dTxt(d50) : fi(d50, 2);
+  const raja = n.moreeni ? 'yli 30 %' : '30–50 %';
+  const lisat = [['si', 'hienoainesta', n.hieno, 'silttinen'], ['hk', 'hiekkaa', n.hiekka, 'hiekkainen'], ['sr', 'soraa', n.sora, 'sorainen']].filter(([k]) => k !== n.paa.toLowerCase());
+  const lisa = lisat.find(([k]) => n.lyh.startsWith(k));
+  const ok = (b) => b ? '<b>kyllä</b>' : '<b>ei</b>';
+  return `<details class="nain" open><summary>🔍 Näin luet kuvasta maalajin</summary>
+    <p><b>1. Lue käyrältä kolme lukua:</b></p>
+    <div class="tw"><table><tr><th>Lajite</th><th>Miten luetaan</th><th>Osuus</th></tr>
+    <tr><td>Hienoaines (savi + siltti)</td><td>läpäisy 0,063 mm:n kohdalla</td><td><b>${fi(n.hieno)} %</b></td></tr>
+    <tr><td>Hiekka</td><td>läpäisy 2 mm − läpäisy 0,063 mm = ${fi(p2)} − ${fi(f063)}</td><td><b>${fi(n.hiekka)} %</b></td></tr>
+    <tr><td>Sora</td><td>100 − läpäisy 2 mm = 100 − ${fi(p2)}</td><td><b>${fi(n.sora)} %</b></td></tr></table></div>
+    <ol start="2">
+    <li><b>Moreeni?</b> Onko sekä hienoainesta että soraa vähintään 5 %? ${fi(n.hieno)} % ja ${fi(n.sora)} % → ${ok(n.moreeni)}${n.moreeni ? ', moreeni (Mr)' : ', lajittunut maa'}.</li>
+    <li><b>Päänimi:</b> d₅₀ ≈ ${dT} mm on ${paaNimi} alueella → <b>${n.paa}${n.moreeni ? 'Mr' : ''}</b>.</li>
+    <li><b>Lisänimi?</b> Onko jotain muuta lajitetta ${raja}? ${lisat.map(([, t, v]) => `${t} ${fi(v)} %`).join(', ')} → ${lisa ? `<b>kyllä</b>, ${lisa[1]} ${fi(lisa[2])} % → eteen pienellä <b>${lisa[0]}</b> (${lisa[3]})` : '<b>ei</b>'}.</li>
+    </ol>
+    <p><b>Nimi: ${n.lyh} = ${n.pitka}</b></p></details>`;
 }
 
 /* ---------- Tehtävät kurssin muodossa (Mikko 27.11.2026: "samanlaisia kuin muistiinpanoissa") ----------
