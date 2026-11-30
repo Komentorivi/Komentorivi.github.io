@@ -240,7 +240,7 @@ table.pysty th:first-child{text-align:center}
     <span class="pill">Kysymykset 6 p</span><span class="pill">Nimeäminen 4 p</span><span class="pill">Rakeisuuskäyrä 6 p</span><span class="pill">Tilavuus ja paino 4 p</span><span class="pill">Sigma viiva 3 p</span><span class="pill">Painumat 3 p</span><span class="pill">Mustiksen spessu 3 p</span>
   </div>
 </header>
-<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 30.11.2026 klo 19.38 · korjauksia saattaa vielä tulla</span></p>
+<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 30.11.2026 klo 19.43 · korjauksia saattaa vielä tulla</span></p>
 <main id="koe"></main>
 <section class="tulos" id="tulos" hidden></section>
 
@@ -354,7 +354,7 @@ const MERKIT = {
 };
 /* Näin lasketaan: lyhyet vaiheet + kurssimateriaalin oma esimerkki (Mikko 27.11.2026: "keep it simple") */
 const NAIN = {
-  rak: ['Rakeisuus', `<ol><li><b>Kokonaismassa</b> = kaikkien seulojen ja pohjan massat yhteenlaskettuna.</li><li><b>Jäi %</b> jokaiselle seulalle = seulalle jäänyt massa ÷ kokonaismassa · 100.</li><li><b>Läpäisy %</b> = kuinka paljon meni seulan läpi. Aloita alhaalta: <b>0,063 mm:n läpäisy = pohjalle jäänyt %</b>.</li><li>Mene ylöspäin: <b>läpäisy = alemman seulan läpäisy + alemmalle seulalle jäänyt %</b>.</li><li>Piirrä pisteet (raekoko vaakaan logaritmisena, läpäisy pystyyn) ja yhdistä.</li><li>Katso käyrältä, missä raekoossa läpäisy on 10, 50 ja 60 % → d₁₀, d₅₀, d₆₀.</li></ol>
+  rak: ['Rakeisuus', `<ol><li><b>Kokonaismassa</b> = kaikkien seulojen ja pohjan massat yhteenlaskettuna.</li><li><b>Jäi %</b> jokaiselle seulalle = seulalle&nbsp;jäänyt&nbsp;massa ÷ kokonaismassa · 100.</li><li><b>Läpäisy %</b> = kuinka paljon meni seulan läpi. Aloita alhaalta: <b>0,063 mm:n läpäisy = pohjalle jäänyt %</b>.</li><li>Mene ylöspäin: <b>läpäisy = alemman seulan läpäisy + alemmalle seulalle jäänyt %</b>.</li><li>Piirrä pisteet (raekoko vaakaan logaritmisena, läpäisy pystyyn) ja yhdistä.</li><li>Katso käyrältä, missä raekoossa läpäisy on 10, 50 ja 60 % → d₁₀, d₅₀, d₆₀.</li></ol>
     <p><b>Kurssin esimerkki laskettuna</b> (kokonaismassa 1000 g):</p>
     <div class="tw"><table><tr><th>Seula</th><th>Jäi g</th><th>Jäi %</th><th>Läpäisy %</th><th>Miten</th></tr>
     <tr><td>2 mm</td><td>0</td><td>0</td><td><b>100</b></td><td>84 + 16</td></tr>
@@ -364,7 +364,7 @@ const NAIN = {
     <tr><td>0,125 mm</td><td>230</td><td>23</td><td><b>28</b></td><td>7 + 21</td></tr>
     <tr><td>0,063 mm</td><td>210</td><td>21</td><td><b>7</b></td><td>= pohjan osuus</td></tr>
     <tr><td>pohja</td><td>70</td><td>7</td><td></td><td></td></tr></table></div>
-    <p>Esim. 190 g ÷ 1000 g · 100 = 19 %. Lue taulukkoa alhaalta ylöspäin: läpäisy = alemman rivin läpäisy + alemman rivin "jäi %".</p>`],
+    <p>Esim. 190 ÷ 1000 · 100 = 19 %. Lue taulukkoa alhaalta ylöspäin: läpäisy = alemman rivin läpäisy + alemman rivin "jäi %".</p>`],
   nimi: ['Nimeäminen', `<ol><li><b>Savi?</b> Katso käyrältä läpäisy 0,002 mm:n kohdalla: <b>30 % tai yli</b> → savi (Sa).</li><li><b>Moreeni?</b> Läpäisy 0,063 mm:n kohdalla ≥ 5 % <b>ja</b> 2 mm:n kohdalla ≤ 95 % → moreeni (Mr).</li><li><b>Päänimi d₅₀:stä</b> (käyrän 50 %:n kohta): alle 0,063 mm siltti, 0,063–2 mm hiekka, 2–60 mm sora. Moreenille Mr perään.</li></ol>
     <p><b>Kurssin esimerkki:</b> käyrä A: 0,002 mm:llä 32 % → Sa · käyrä C: 0,063 mm:llä 26 % ja 2 mm:llä 62 % → moreeni, d₅₀ hiekan alueella → HkMr.</p>`],
   til: ['Tilavuus- ja painolasku', `<ol><li><b>I</b> md = m ÷ (1 + w) (w desimaalina).</li><li><b>II</b> mw = m − md.</li><li><b>III</b> Vs = md ÷ ρs, Vw = mw ÷ 1, Vilma = V − Vs − Vw.</li><li><b>IV</b> Vh = Vw + Vilma, n = Vh ÷ V · 100 %.</li><li><b>V</b> γd = md · 9,81 ÷ V.</li></ol>
@@ -674,6 +674,36 @@ function arvoTilavuus() {
 /* Alaindeksit kuten muistiinpanoissa (Mikko 27.11.2026): Vilma → V_ilma, md → m_d, ρs → ρ_s, γd → γ_d */
 const ALA_RE = /(?<![A-Za-zäöåÄÖÅ])(Vilma|Vs|Vw|Vh|md|mw|ρs|ρw|γdmax|γsat|γd|γw|γφ|γc|cD|φD|su|sk|wopt)(?![A-Za-zäöåÄÖÅ0-9])/g;
 const svgAla = (t) => t.replace(ALA_RE, (m) => m[0] + '<tspan baseline-shift="sub" font-size="85%">' + m.slice(1) + '</tspan>');
+/* Jakolaskut murtoviivalla kaikkialla (Mikko 30.11.2026: "jakolaskut oikein eikä /", "katso kaikki paikat").
+   Muuttaa näkyvän tekstin "a / b" ja "a ÷ b" murtoviivaksi, kun lauseessa on yhtäsuuruus (=, ≈): kaavat ja laskut,
+   ei luetteloita kuten "L / K / T" tai "0,063 / 2 mm". Monisanainen osoittaja kirjoitetaan sanat &nbsp;-merkillä yhteen. */
+const MV_ATOM = String.raw`(?:<sub>[^<]*<\/sub>|<b>[^<]*<\/b>|<i>[^<]*<\/i>|&nbsp;|[0-9A-Za-zÀ-ɏρσγτφεδθΔ̄′'°,.\-−⁻¹₀-₉])+`;
+const MV_TERM = String.raw`(?:tan )?(?:\([^()<>]*\)|${MV_ATOM})`;
+const MV_RE = new RegExp(String.raw`(${MV_TERM}(?: · ${MV_TERM})*) (?:\/|÷) (${MV_TERM})`, 'g');
+const mvSulut = (t) => /^\([^()]*\)$/.test(t) ? t.slice(1, -1) : t;
+function mvTeksti(h) {
+  return h.replace(MV_RE, (m, a, b, off, s) => {
+    const ennen = s.slice(Math.max(0, off - 90), off).replace(/<[^>]+>/g, ''), jalkeen = s.slice(off + m.length, off + m.length + 4);
+    if (!(/[=≈]/.test(ennen) || /^ ?[=≈]/.test(jalkeen)) || /^ s\)/.test(jalkeen)) return m;
+    return `<span class="frac"><span>${mvSulut(a)}</span><span>${mvSulut(b)}</span></span>`;
+  });
+}
+function murtoviivat(el) {
+  if (!el || el.nodeType !== 1 || el.closest('svg,input,select,textarea,script,style,button,option,.frac')) return;
+  const INLINE = new Set(['B', 'SUB', 'I', 'STRONG', 'EM']);
+  const ajo = [], kasittele = () => {
+    if (!ajo.length) return;
+    const tmp = document.createElement('div'); ajo.forEach(n => tmp.appendChild(n.cloneNode(true)));
+    const ennen = tmp.innerHTML, jalkeen = mvTeksti(ennen);
+    if (jalkeen !== ennen) { const t = document.createElement('template'); t.innerHTML = jalkeen; ajo[0].before(t.content); ajo.forEach(n => n.remove()); }
+    ajo.length = 0;
+  };
+  [...el.childNodes].forEach(n => {
+    if (n.nodeType === 3 || (n.nodeType === 1 && INLINE.has(n.tagName) && !n.querySelector('*:not(sub):not(b)'))) ajo.push(n);
+    else { kasittele(); if (n.nodeType === 1) murtoviivat(n); }
+  });
+  kasittele();
+}
 function alaindeksit(el) {   // tekstisolmut (myös kuvien tekstit), ei kenttiä tai valintoja
   if (!el) return;
   const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('input,select,textarea,script,style,sub,option,tspan[baseline-shift]') ? NodeFilter.FILTER_REJECT : (ALA_RE.lastIndex = 0, ALA_RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
@@ -687,6 +717,7 @@ function alaindeksit(el) {   // tekstisolmut (myös kuvien tekstit), ei kenttiä
     });
     f.append(n.nodeValue.slice(i)); n.replaceWith(f);
   });
+  murtoviivat(el);
 }
 /* ---------- 4b. Astiakuva tilavuuslaskuun (OM s. 4): ei mittakaavassa, kaavat → tarkistuksen jälkeen luvut ---------- */
 function tilavuusSVG(TV, r) {
