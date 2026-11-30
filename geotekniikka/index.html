@@ -234,7 +234,7 @@ table.pysty th:first-child{text-align:center}
     <span class="pill">Kysymykset 6 p</span><span class="pill">Nimeäminen 4 p</span><span class="pill">Rakeisuuskäyrä 6 p</span><span class="pill">Tilavuus ja paino 4 p</span><span class="pill">Sigma viiva 3 p</span><span class="pill">Painumat 3 p</span><span class="pill">Mustiksen spessu 3 p</span>
   </div>
 </header>
-<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 30.11.2026 klo 19.10 · korjauksia saattaa vielä tulla</span></p>
+<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 30.11.2026 klo 19.16 · korjauksia saattaa vielä tulla</span></p>
 <main id="koe"></main>
 <section class="tulos" id="tulos" hidden></section>
 
@@ -849,8 +849,8 @@ function palautaKoe() {
   let t = null; try { t = JSON.parse(localStorage.getItem(TILA_AVAIN) || 'null'); } catch (e) { t = null; }
   if (!t || !t.siemen) return false;
   const kellonLoppu = t.loppu;   // otetaan talteen ennen kuin palautuksen tallennukset ehtivät kirjoittaa sen yli
-  uusiKoe(t.siemen);
-  koeTila = Object.assign({ arvot: {}, tarkistetut: [], avatut: [], arviot: {} }, t);
+  uusiKoe(t.siemen, t);   // v2: tallennettu koe sellaisenaan; vanha tila ilman dataa → siemenestä
+  koeTila = Object.assign({ arvot: {}, tarkistetut: [], avatut: [], arviot: {}, data: koeTila.data, kys: koeTila.kys }, t);   // vanha tila saa datan nyt talteen
   const koe = $('#koe');
   Object.entries(koeTila.arvot).forEach(([id, val]) => { const e = document.getElementById(id); if (e && koe.contains(e)) { e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); if (e.closest('details')) e.closest('details').open = true; } });
   koeTila.avatut.slice().forEach(i => koe.querySelector(`[data-nayta="${i}"]`)?.click());
@@ -862,12 +862,24 @@ function palautaKoe() {
 }
 /* Kokeen pisteet 29 (Mikko 27.11.2026): laskut 14 p (rakeisuus 6, nimeäminen 4, tilavuus 4), kysymykset 6, sigma 3, painumat 3, spessu 3. Tarkistukset laskevat vanhalla asteikolla, kerroin skaalaa. */
 const KERROIN = { o2: 2, o3: 2, o4: 2, o6: 0.75 };
-function uusiKoe(alkuSiemen) {
+/* Keskeneräinen koe säilyy sivun päivityksissä (Mikko 30.11.2026): koko arvottu koe tallennetaan (data), eikä sitä
+   arvota uudelleen siemenestä, koska koodimuutos voisi muuttaa luvut. Kysymykset haetaan tekstillä uusimmasta KYS-listasta. */
+const SNAP_K = (k, v) => typeof v === 'number' && !isFinite(v) ? '__' + v : v;
+const SNAP_R = (k, v) => v === '__NaN' ? NaN : v === '__Infinity' ? Infinity : v === '__-Infinity' ? -Infinity : v;
+function uusiKoe(alkuSiemen, tallennettu) {
   for (const k in pisteet) delete pisteet[k];
   siemen = alkuSiemen || (Date.now() + Math.floor(Math.random() * 1e6)) % 2147483647 || 1;
   const koeSiemen = siemen;
-  const R = arvoRakeisuus(), KY = arvoKayrat(), TV = arvoTilavuus(), S = arvoSigma(), P = arvoPainuma(), E = arvoSiipi();
-  const Q = sekoita(KYS).slice(0, 6);
+  let R, KY, TV, S, P, E, Q;
+  if (tallennettu && tallennettu.data) {
+    ({ R, KY, TV, S, P, E } = JSON.parse(tallennettu.data, SNAP_R));
+    [P.K1, P.K2].forEach(K => { K.e = (x) => K.eps[K.sig.indexOf(x)]; });
+    Q = (tallennettu.kys || []).map(q => KYS.find(k => k.q === q.q) || q);
+  } else {
+    R = arvoRakeisuus(); KY = arvoKayrat(); TV = arvoTilavuus(); S = arvoSigma(); P = arvoPainuma(); E = arvoSiipi();
+    Q = sekoita(KYS).slice(0, 6);
+  }
+  const snapData = JSON.stringify({ R, KY, TV, S, P, E }, SNAP_K), snapKys = Q;
   window.__testi = { R, KY, TV, S, P, E };  // automaattitesti (ei vaikuta käyttöön)
   const koe = $('#koe');
   const sk = (v) => String(v).replace('.', ',');
@@ -1092,7 +1104,7 @@ function uusiKoe(alkuSiemen) {
     if (koeTila && !koeTila.tarkistetut.includes(id)) koeTila.tarkistetut.push(id); tallennaKoe();
   });
   if (!koe.dataset.tallennus) { koe.dataset.tallennus = '1'; koe.addEventListener('input', () => tallennaKoe()); koe.addEventListener('change', () => tallennaKoe()); }
-  koeTila = { v: 1, siemen: koeSiemen, arvot: {}, tarkistetut: [], avatut: [], arviot: {}, loppu: null };
+  koeTila = { v: 2, siemen: koeSiemen, data: snapData, kys: snapKys, arvot: {}, tarkistetut: [], avatut: [], arviot: {}, loppu: null };
   if (!alkuSiemen) tallennaKoe();
   paivitaPisteet(); window.scrollTo(0, 0);
 }
