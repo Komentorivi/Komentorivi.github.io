@@ -240,7 +240,7 @@ table.pysty th:first-child{text-align:center}
     <span class="pill">Kysymykset 6 p</span><span class="pill">Nimeäminen 4 p</span><span class="pill">Rakeisuuskäyrä 6 p</span><span class="pill">Tilavuus ja paino 4 p</span><span class="pill">Sigma viiva 3 p</span><span class="pill">Painumat 3 p</span><span class="pill">Mustiksen spessu 3 p</span>
   </div>
 </header>
-<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 30.11.2026 klo 19.43 · korjauksia saattaa vielä tulla</span></p>
+<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 30.11.2026 klo 19.44 · korjauksia saattaa vielä tulla</span></p>
 <main id="koe"></main>
 <section class="tulos" id="tulos" hidden></section>
 
@@ -685,7 +685,8 @@ function mvTeksti(h) {
   return h.replace(MV_RE, (m, a, b, off, s) => {
     const ennen = s.slice(Math.max(0, off - 90), off).replace(/<[^>]+>/g, ''), jalkeen = s.slice(off + m.length, off + m.length + 4);
     if (!(/[=≈]/.test(ennen) || /^ ?[=≈]/.test(jalkeen)) || /^ s\)/.test(jalkeen)) return m;
-    return `<span class="frac"><span>${mvSulut(a)}</span><span>${mvSulut(b)}</span></span>`;
+    const loppu = (b.match(/[,.]+$/) || [''])[0]; b = b.slice(0, b.length - loppu.length);   // lauseen pilkku/piste murtoviivan perään
+    return `<span class="frac"><span>${mvSulut(a)}</span><span>${mvSulut(b)}</span></span>${loppu}`;
   });
 }
 function murtoviivat(el) {
@@ -944,7 +945,7 @@ function uusiKoe(alkuSiemen, tallennettu) {
       <div id="lue2" class="lukuohje" hidden></div>
       <div class="vast">${syote('d50', 'Keskiraekoko d₅₀ (mm)')}<label>Maalaji (lyhenne, esim. HkMr)<input type="text" id="nimi2" autocomplete="off" spellcheck="false"></label>${syote('d60', 'Raekoko d₆₀ (mm) <span class="u">(valinnainen, ei pisteitä)</span>')}${syote('d10', 'Tehollinen raekoko d₁₀ (mm) <span class="u">(valinnainen; tyhjä, jos ei luettavissa)</span>')}${syote('cu2', 'Raekokosuhde Cu = d₆₀ / d₁₀ <span class="u">(valinnainen; tyhjä, jos d₁₀ ei luettavissa)</span>')}<label>Mitä Cu kertoo? <span class="u">(valinnainen)</span><select id="cuL"><option value="">valitse</option><option value="tasa">tasarakeinen (Cu &lt; 5)</option><option value="seka">sekarakeinen (Cu 5–15)</option><option value="suht">suhteistunut (Cu &gt; 15)</option><option value="-">ei voi laskea (d₁₀ puuttuu)</option></select></label></div>
       ${nain('rak')}${merkit(['lap', 'd50', 'd60', 'cu'])}${vinkit('v2', [
-        'Laske ensin kokonaismassa: kaikkien seulojen ja pohjan massat yhteen. Jäi % = seulalle jäänyt massa / kokonaismassa · 100.',
+        'Laske ensin kokonaismassa: kaikkien seulojen ja pohjan massat yhteen. Jäi % = seulalle&nbsp;jäänyt&nbsp;massa / kokonaismassa · 100.',
         'Läpäisy lasketaan <b>alhaalta ylöspäin</b>: 0,063 mm:n seulan läpäisy = pohjalle jääneen osuus. Seuraava seula ylöspäin = edellisen läpäisy + edelliselle (pienemmälle) seulalle jäänyt %.',
         'Tarkistus: jäi-prosentit yhteensä = 100 % ja läpäisy kasvaa ylöspäin mentäessä.',
         'd₅₀: katso, minkä kahden seulan läpäisyjen välissä 50 % on, ja lue kohta käyrältä (vaaka-akseli on logaritminen: apuviivat 0,2 · 0,3 · … · 0,9 ovat sitä tiheämmässä mitä isompi luku). Pieni heitto sallitaan.'])}
