@@ -241,7 +241,7 @@ table.pysty th:first-child{text-align:center}
     <span class="pill">Kysymykset 6 p</span><span class="pill">Nimeäminen 4 p</span><span class="pill">Rakeisuuskäyrä 6 p</span><span class="pill">Tilavuus ja paino 4 p</span><span class="pill">Sigma viiva 3 p</span><span class="pill">Painumat 3 p</span><span class="pill">Mustiksen spessu 3 p</span>
   </div>
 </header>
-<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 2.12.2026 klo 14.31 · korjauksia saattaa vielä tulla</span></p>
+<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 2.12.2026 klo 15.08 · korjauksia saattaa vielä tulla</span></p>
 <main id="koe"></main>
 <section class="tulos" id="tulos" hidden></section>
 <section id="avustaja" class="av" hidden></section>
@@ -346,6 +346,8 @@ const MERKIT = {
   phid: ['φD', 'kitkakulman suunnitteluarvo = tan⁻¹(tan φ ÷ γφ)'],
   gphi: ['γφ ja γc', 'osavarmuuskertoimet. γφ: pysyvä rakenne 1,2, työnaikainen 1,1. γc: pysyvä 1,5, työnaikainen 1,3'],
   c: ['c', 'koheesio (kN/m²). Hiekalla, soralla ja moreenilla c = 0'],
+  gc: ['γc', '<b>koheesion osavarmuuskerroin</b> ("gamma c"). Varmuusluku, jolla mitattu lujuus jaetaan, jotta mitoitukseen jää varaa: mittauksessa on epävarmuutta ja savi voi olla paikoin heikompaa. Luku tulee kurssin taulukosta rakenteen mukaan: <b>pysyvä rakenne 1,5</b> · työnaikainen 1,3 · anturan kantokyky 1,75 · paalun kantokyky 2,0. Kokeessa yleensä pysyvä = 1,5.'],
+  cd: ['cD', 'koheesion <b>laskenta-arvo</b> eli mitoituksessa käytettävä lujuus = su / γc (kN/m²). Esim. su = 21 → cD = 21 / 1,5 = 14 kN/m²'],
   wopt: ['wopt', 'optimivesipitoisuus = vesipitoisuus, jolla maa tiivistyy parhaiten (Proctor-käyrän huippu)'],
   gdmax: ['γdmax', 'suurin kuivatilavuuspaino Proctor-kokeessa (käyrän huippu)'],
   D: ['D', 'tiiviysaste = kentän γd / γdmax · 100 %'],
@@ -996,7 +998,7 @@ function uusiKoe(alkuSiemen, tallennettu) {
       <div id="siipikuva">${siipiSVG(E, false)}</div>
       <p class="tehtava">a) Lue <b>häiriintymätön</b> leikkauslujuus su syvyydellä <b>${E.z} m</b>.<br>b) Laske koheesion laskenta-arvo cD = su / γc.<br>c) ${E.kys.q}</p>
       <div class="vast">${syote('e1s', 'a) Häiriintymätön leikkauslujuus su (kN/m²)')}${syote('e1c', 'b) Koheesion laskenta-arvo cD (kN/m²)')}<label class="valinta"><span class="lab">c) Valitse</span><select id="e3"><option value="">valitse</option>${E.kys.o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label></div>
-      ${merkit(['su', 'c', 'tau'])}${vinkit('v7', [
+      ${merkit(['su', 'gc', 'cd', 'c', 'tau'])}${vinkit('v7', [
         '<b>a)</b> Häiriintynyt lujuus on aina pienempi kuin häiriintymätön, koska sekoitettu savi on heikompaa. Kumpi viiva on siis oikealla? Mene kysytylle syvyydelle ja lue arvo.',
         '<b>b)</b> Savi on koheesiomaa: cD = su / γc = su / 1,5. Savessa leikkauslujuus τ = cD.',
         '<b>c)</b> Hidas pyöritys (1° / 10 s) → häiriintymätön. Nopea pyöritys (1 kierros/s, n. 10 kierrosta) → häiriintynyt, aina pienempi.'])}
@@ -1135,7 +1137,7 @@ function uusiKoe(alkuSiemen, tallennettu) {
       $('#siipikuva').innerHTML = siipiSVG(E, true);
       return [(ys ? 1 : 0) + (yc ? 1 : 0) + (y3 ? 1 : 0), 3, `a) Häiriintymätön on aina suurempi (ehjä savi on lujempaa kuin sekoitettu), joten se on oikeanpuoleinen eli yhtenäinen viiva. Syvyydellä ${E.z} m → <b class="num">su = ${E.su} kN/m²</b> (merkitty sinisellä).<br>
         b) Koheesio lasketaan <b>a-kohdan häiriintymättömästä</b> arvosta (ei punaisesta): cD = su / γc = ${E.su} / 1,5 = <b class="num">${fi(E.cD, 1)} kN/m²</b>.<br>
-        <span class="pieni">Miksi jaetaan 1,5:llä? su on mitattu arvo. Mitoituksessa siitä otetaan varmuuden vuoksi vain osa, ja koheesion osavarmuusluku on γc = 1,5. Savella kitkakulma φ = 0, joten koko lujuus on koheesiota: τ = cD.</span><br>
+        <span class="pieni"><b>Mikä γc on?</b> Koheesion <b>osavarmuuskerroin</b>. su on mitattu arvo, mutta mittauksessa on epävarmuutta ja savi voi olla paikoin heikompaa, joten mitoitukseen otetaan varmuuden vuoksi vain osa: jaetaan γc:llä. Luku tulee kurssin taulukosta rakenteen mukaan: pysyvä rakenne <b>1,5</b> (tavallisin), työnaikainen 1,3, anturan kantokyky 1,75, paalun kantokyky 2,0. Savella kitkakulma φ = 0, joten koko lujuus on koheesiota: τ = cD.</span><br>
         c) <b>${E.kys.o.find(([v]) => v === E.kys.oikea)[1]}</b>. ${E.kys.sel}<br>
         <span class="pieni">Muistisääntö: <b>hidas = häiriintymätön</b> (savi saa olla rauhassa, mitataan luonnontilainen lujuus). <b>Nopea = häiriintynyt</b> (siipi pyöritetään ensin n. 10 kierrosta, savi sekoittuu kuin vatkattu ja rakenne rikkoutuu, joten lujuus putoaa). Siksi punainen katkoviiva on aina vasemmalla eli pienempi.</span>`];
     },
@@ -1442,7 +1444,7 @@ function avustajaHTML() {
       ${[[1, 31, 9], [2, 18, 5], [3, 10, 3], [4, 17, 6], [5, 68, ''], ['', '', ''], ['', '', '']].map(([z, a, b], i) => `<tr><td><input type="text" inputmode="decimal" id="ih${i}" value="${z}" aria-label="Syvyys ${i + 1} (m)"></td><td><input type="text" inputmode="decimal" id="ia${i}" value="${a}" aria-label="Häiriintymätön, rivi ${i + 1}"></td><td><input type="text" inputmode="decimal" id="ib${i}" value="${b}" aria-label="Häiriintynyt, rivi ${i + 1}"></td></tr>`).join('')}</table></div>
       <div class="vast">${kentta('iz', 'Kysytty syvyys', '4', 'm')}</div>`)}
       <div class="vast">${valinta('itil', 'Rakenne', TILANNE_OPT, 'pys')}</div>
-      ${vaihe(4, 'Ratkaisu')}<div id="asii-out"></div>${merkit(['su','c','tau','gphi'], false)}`) +
+      ${vaihe(4, 'Ratkaisu')}<div id="asii-out"></div>${merkit(['su','gc','cd','c','tau','gphi'], false)}`) +
 
     kortti('a-cou', 'Leikkauslujuus (Coulomb)', `${vaihe(2, 'Mitä tehtävässä on annettu?')}
       ${kysy('cmaal', 'Onko maa kitkamaata vai savea?', [['kitka', 'Kitkamaa (hiekka, sora, moreeni)'], ['savi', 'Savi (koheesiomaa)']], 'kitka')}
