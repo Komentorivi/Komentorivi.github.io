@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<meta charset="utf-8">
 <title>Geotekniikan harjoituskoe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@500&display=swap">
@@ -240,7 +241,7 @@ table.pysty th:first-child{text-align:center}
     <span class="pill">Kysymykset 6 p</span><span class="pill">Nimeäminen 4 p</span><span class="pill">Rakeisuuskäyrä 6 p</span><span class="pill">Tilavuus ja paino 4 p</span><span class="pill">Sigma viiva 3 p</span><span class="pill">Painumat 3 p</span><span class="pill">Mustiksen spessu 3 p</span>
   </div>
 </header>
-<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 30.11.2026 klo 19.45 · korjauksia saattaa vielä tulla</span></p>
+<p class="vastuu" role="note"><b>Huom:</b> Harjoitus on opiskelijan tekemä, ei virallinen koe. Se on tehty tekoälyn avulla, eikä tekijä vastaa siitä, että laskut, tarkistukset tai vastaukset ovat oikein. Lähteenä on käytetty Moodlessa jaettua kurssimateriaalia, joten tarkista epäselvät kohdat sieltä. Toivottavasti tästä on apua kokeeseen harjoitteluun. Ainakin tekijälle oli: geotekniikka painui päähän nopeammin kuin savi konsolidoituu.<br>Palautteet, korjaukset ja kehitysideat: <a href="mailto:mikko.kauppinen3@metropolia.fi">mikko.kauppinen3@metropolia.fi</a><br><span class="versio"><b>Beta-versio 0.8.1</b> · päivitetty 2.12.2026 klo 14.20 · korjauksia saattaa vielä tulla</span></p>
 <main id="koe"></main>
 <section class="tulos" id="tulos" hidden></section>
 
@@ -253,7 +254,7 @@ const fi = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toFixed(d).replace(
 const mr = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;   // jakolasku murtoviivalla
 const YKSIKOT = ['', '%', '°', 'astetta', 'kn/m2', 'kn/m²', 'kn/m3', 'kn/m³', 'kpa', 'kg', 'g', 'l', 'm', 'mm', 'cm', 't/m3', 't/m³', 'kg/l', 'n/l', 'metriä', 'metria', 'metri', 'prosenttia', 'litraa', 'kiloa'];
 const luku = (s) => {   // "21,3" "21.3" "21,3 kg" "30kN/m²" → luku; "3O" "30,,0" "3 0" "abc" → NaN
-  const m = String(s ?? '').replace(/\u00a0/g, ' ').trim().match(/^([-+]?\d+(?:[.,]\d+)?)\s*(.*)$/);
+  const m = String(s ?? '').replace(/\u00a0/g, ' ').trim().match(/^([-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*(.*)$/);   // myös ",5" ja kesken kirjoituksen "12,"
   if (!m) return NaN;
   if (!YKSIKOT.includes(m[2].toLowerCase().replace(/\s+/g, ''))) return NaN;
   return parseFloat(m[1].replace(',', '.'));
@@ -677,9 +678,9 @@ const svgAla = (t) => t.replace(ALA_RE, (m) => m[0] + '<tspan baseline-shift="su
 /* Jakolaskut murtoviivalla kaikkialla (Mikko 30.11.2026: "jakolaskut oikein eikä /", "katso kaikki paikat").
    Muuttaa näkyvän tekstin "a / b" ja "a ÷ b" murtoviivaksi, kun lauseessa on yhtäsuuruus (=, ≈): kaavat ja laskut,
    ei luetteloita kuten "L / K / T" tai "0,063 / 2 mm". Monisanainen osoittaja kirjoitetaan sanat &nbsp;-merkillä yhteen. */
-const MV_ATOM = String.raw`(?:<sub>[^<]*<\/sub>|<b>[^<]*<\/b>|<i>[^<]*<\/i>|&nbsp;|[0-9A-Za-zÀ-ɏρσγτφεδθΔ̄′'°,.\-−⁻¹₀-₉])+`;
+const MV_ATOM = String.raw`(?:<sub>[^<]*<\/sub>|<b>[^<]*<\/b>|<i>[^<]*<\/i>|&nbsp;|[0-9A-Za-z\u00C0-\u024F\u03C1\u03C3\u03B3\u03C4\u03C6\u03B5\u03B4\u03B8\u0394\u0304\u2032'\u00B0,.\-\u2212\u207B\u00B9\u2080-\u2089])+`;   // ASCII-koodit: ei hajoa, vaikka sivu luettaisiin väärällä merkistöllä
 const MV_TERM = String.raw`(?:tan )?(?:\([^()<>]*\)|${MV_ATOM})`;
-const MV_RE = new RegExp(String.raw`(${MV_TERM}(?: · ${MV_TERM})*) (?:\/|÷) (${MV_TERM})`, 'g');
+const MV_RE = new RegExp(String.raw`(${MV_TERM}(?: \u00B7 ${MV_TERM})*) (?:\/|\u00F7) (${MV_TERM})`, 'g');
 const mvSulut = (t) => /^\([^()]*\)$/.test(t) ? t.slice(1, -1) : t;
 function mvTeksti(h) {
   return h.replace(MV_RE, (m, a, b, off, s) => {
